@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../domain/simulation_record.dart';
+
 /// Variables de una decisión junto con los valores que un escenario
 /// les asignó (tabla scenario_variables).
 class ScenarioData {
@@ -18,6 +20,16 @@ class ScenarioData {
 
   /// Se puede simular si hay variables y todas tienen valor.
   bool get isReady => variables.isNotEmpty && missing.isEmpty;
+}
+
+/// Historial de simulaciones del usuario.
+class HistoryData {
+  final List<SimulationRecord> records;
+
+  /// Simulaciones guardadas con un formato que no se pudo leer.
+  final int unreadable;
+
+  const HistoryData({required this.records, this.unreadable = 0});
 }
 
 /// Lee de Supabase lo que necesita la simulación.
@@ -81,5 +93,61 @@ class SimulationRepository {
         .single();
 
     return Map<String, dynamic>.from(response);
+  }
+
+  /// Simulaciones guardadas por el usuario, de la más reciente a la más
+  /// antigua. Solo incluye las de sus propias decisiones.
+  Future<HistoryData> loadHistory() async {
+    final user = _client.auth.currentUser;
+    if (user == null) throw Exception('Debes iniciar sesión.');
+
+    final decisions = List<Map<String, dynamic>>.from(
+      await _client.from('decisions').select('id, title').eq('user_id', user.id),
+    );
+    if (decisions.isEmpty) return const HistoryData(records: []);
+
+    final scenarios = List<Map<String, dynamic>>.from(
+      await _client
+          .from('scenarios')
+          .select('id, name, decision_id')
+          .inFilter('decision_id', decisions.map((d) => d['id']).toList()),
+    );
+    if (scenarios.isEmpty) return const HistoryData(records: []);
+
+    final simulations = List<Map<String, dynamic>>.from(
+      await _client
+          .from('simulations')
+          .select('id, scenario_id, iterations, result, created_at')
+          .inFilter('scenario_id', scenarios.map((s) => s['id']).toList())
+          .order('created_at', ascending: false)
+          .limit(200),
+    );
+
+    final decisionsById = {for (final d in decisions) d['id'].toString(): d};
+    final scenariosById = {for (final s in scenarios) s['id'].toString(): s};
+
+    final records = <SimulationRecord>[];
+    var unreadable = 0;
+
+    for (final row in simulations) {
+      final scenario = scenariosById[row['scenario_id'].toString()];
+      final decision = scenario == null
+          ? null
+          : decisionsById[scenario['decision_id'].toString()];
+
+      try {
+        records.add(
+          SimulationRecord.fromRows(
+            simulation: row,
+            scenario: scenario,
+            decision: decision,
+          ),
+        );
+      } catch (_) {
+        unreadable++;
+      }
+    }
+
+    return HistoryData(records: records, unreadable: unreadable);
   }
 }

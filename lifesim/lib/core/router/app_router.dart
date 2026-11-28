@@ -12,6 +12,8 @@ import '../../features/decisions/presentation/pages/edit_decision_page.dart';
 import '../../features/variables/presentation/pages/variables_page.dart';
 import '../../features/scenarios/presentation/pages/scenarios_page.dart';
 import '../../features/simulation/presentation/pages/simulation_page.dart';
+import '../../features/simulation/presentation/pages/scenario_comparison_page.dart';
+import '../../features/simulation/presentation/pages/simulation_history_page.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -117,6 +119,27 @@ final GoRouter appRouter = GoRouter(
           decision: data['decision'] as Map<String, dynamic>,
           initialScenarioId: data['scenario_id']?.toString(),
         );
+      },
+    ),
+
+    // COMPARAR ESCENARIOS DE UNA DECISIÓN
+        // COMPARAR ESCENARIOS DE UNA DECISIÓN
+    GoRoute(
+      path: '/decisions/compare',
+      builder: (context, state) {
+        final decision = state.extra as Map<String, dynamic>;
+
+        return ScenarioComparisonPage(
+          decision: decision,
+        );
+      },
+    ),
+
+    // HISTORIAL DE SIMULACIONES
+    GoRoute(
+      path: '/history',
+      builder: (context, state) {
+        return const SimulationHistoryPage();
       },
     ),
   ],

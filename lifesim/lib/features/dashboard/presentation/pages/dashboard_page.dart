@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -200,6 +199,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               onTap: () {
                 Navigator.pop(context);
                 context.go('/profile');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.history),
+              title: const Text('Historial de simulaciones'),
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/history');
               },
             ),
             const Divider(),

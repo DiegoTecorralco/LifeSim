@@ -1,3 +1,13 @@
+/// Convierte un valor leído de la base de datos (int, double o texto)
+/// en double.
+double _num(Object? value) {
+  if (value is num) return value.toDouble();
+  return double.tryParse('$value') ?? 0;
+}
+
+Map<String, dynamic> _map(Object? value) =>
+    Map<String, dynamic>.from(value as Map);
+
 /// Estadísticas de una serie de valores simulados.
 class DistributionStats {
   final double min;
@@ -21,6 +31,20 @@ class DistributionStats {
     required this.p75,
     required this.p90,
   });
+
+  factory DistributionStats.fromMap(Map<String, dynamic> map) {
+    return DistributionStats(
+      min: _num(map['min']),
+      max: _num(map['max']),
+      mean: _num(map['mean']),
+      median: _num(map['median']),
+      stdDev: _num(map['std_dev']),
+      p10: _num(map['p10']),
+      p25: _num(map['p25']),
+      p75: _num(map['p75']),
+      p90: _num(map['p90']),
+    );
+  }
 
   Map<String, dynamic> toMap() => {
         'min': min,
@@ -49,6 +73,15 @@ class VariableResult {
     required this.stats,
   });
 
+  factory VariableResult.fromMap(Map<String, dynamic> map) {
+    return VariableResult(
+      variableId: map['variable_id'].toString(),
+      name: map['name']?.toString() ?? '',
+      unit: map['unit']?.toString() ?? '',
+      stats: DistributionStats.fromMap(_map(map['stats'])),
+    );
+  }
+
   Map<String, dynamic> toMap() => {
         'variable_id': variableId,
         'name': name,
@@ -68,6 +101,14 @@ class HistogramBin {
     required this.to,
     required this.count,
   });
+
+  factory HistogramBin.fromMap(Map<String, dynamic> map) {
+    return HistogramBin(
+      from: _num(map['from']),
+      to: _num(map['to']),
+      count: _num(map['count']).toInt(),
+    );
+  }
 
   Map<String, dynamic> toMap() => {'from': from, 'to': to, 'count': count};
 }
@@ -100,6 +141,24 @@ class SimulationResult {
     required this.variables,
     required this.histogram,
   });
+
+  /// Reconstruye un resultado guardado con [toMap].
+  factory SimulationResult.fromMap(Map<String, dynamic> map) {
+    return SimulationResult(
+      iterations: _num(map['iterations']).toInt(),
+      seed: map['seed'] == null ? null : _num(map['seed']).toInt(),
+      baseValue: _num(map['base_value']),
+      total: DistributionStats.fromMap(_map(map['total'])),
+      variables: [
+        for (final v in (map['variables'] as List? ?? const []))
+          VariableResult.fromMap(_map(v)),
+      ],
+      histogram: [
+        for (final b in (map['histogram'] as List? ?? const []))
+          HistogramBin.fromMap(_map(b)),
+      ],
+    );
+  }
 
   /// Formato listo para guardarse (por ejemplo, en simulations.result).
   Map<String, dynamic> toMap() => {
