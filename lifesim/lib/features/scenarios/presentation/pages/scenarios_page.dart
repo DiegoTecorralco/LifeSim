@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -488,6 +487,16 @@ class _ScenariosPageState extends State<ScenariosPage> {
         title: const Text('Escenarios'),
         actions: [
           IconButton(
+            tooltip: 'Comparar escenarios',
+            icon: const Icon(Icons.compare_arrows),
+            onPressed: () {
+              context.push(
+                '/decisions/compare',
+                extra: widget.decision,
+              );
+            },
+          ),
+          IconButton(
             tooltip: 'Actualizar',
             icon: const Icon(Icons.refresh),
             onPressed: _refreshScenarios,
@@ -633,32 +642,33 @@ class _ScenariosPageState extends State<ScenariosPage> {
                                       'Sin descripción',
                                 ),
                               ),
-                                  trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton.filled(
-                                      tooltip: 'Simular',
-                                      icon: const Icon(Icons.play_arrow),
-                                      onPressed: () {
-                                        context.push(
-                                          '/decisions/simulate',
-                                          extra: {
-                                            'decision': widget.decision,
-                                            'scenario_id': scenario['id'].toString(),
-                                          },
-                                        );
-                                      },
-                                    ),
-                                    const SizedBox(width: 8),
-                                    FilledButton.tonalIcon(
-                                      onPressed: () {
-                                        _configureScenario(scenario);
-                                      },
-                                      icon: const Icon(Icons.tune),
-                                      label: const Text('Configurar'),
-                                    ),
-                                  ],
-                                ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton.filled(
+                                    tooltip: 'Simular',
+                                    icon: const Icon(Icons.play_arrow),
+                                    onPressed: () {
+                                      context.push(
+                                        '/decisions/simulate',
+                                        extra: {
+                                          'decision': widget.decision,
+                                          'scenario_id':
+                                              scenario['id'].toString(),
+                                        },
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(width: 8),
+                                  FilledButton.tonalIcon(
+                                    onPressed: () {
+                                      _configureScenario(scenario);
+                                    },
+                                    icon: const Icon(Icons.tune),
+                                    label: const Text('Configurar'),
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         },
@@ -674,4 +684,3 @@ class _ScenariosPageState extends State<ScenariosPage> {
     );
   }
 }
-
